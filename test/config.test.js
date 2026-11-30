@@ -2,32 +2,35 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeConfig, DEFAULT_CONFIG } from '../src/config.js';
 
-test('normalizeConfig returns the defaults when called with no argument', () => {
-  assert.deepEqual(normalizeConfig(), DEFAULT_CONFIG);
+test('normalizeConfig returns the defaults and empty credentials with no argument', () => {
+  assert.deepEqual(normalizeConfig(), {
+    ...DEFAULT_CONFIG,
+    provisioning_key: '',
+    provisioning_secret: '',
+  });
 });
 
-test('normalizeConfig keeps user values over the defaults', () => {
-  const config = normalizeConfig({ latitude: 45.5, longitude: -73.6, unit: 'fahrenheit' });
-  assert.equal(config.latitude, 45.5);
-  assert.equal(config.longitude, -73.6);
-  assert.equal(config.unit, 'fahrenheit');
+test('normalizeConfig keeps user values and trims the texts', () => {
+  const config = normalizeConfig({
+    provisioning_key: ' k ',
+    provisioning_secret: 's',
+    device_id: 'home-1',
+    device_name: 'Home',
+  });
+  assert.equal(config.provisioning_key, 'k');
+  assert.equal(config.device_id, 'home-1');
+  assert.equal(config.device_name, 'Home');
 });
 
-test('normalizeConfig coerces numeric strings coming from a form', () => {
-  const config = normalizeConfig({ latitude: '48.8', longitude: '2.3', poll_frequency: '600' });
-  assert.equal(config.latitude, 48.8);
-  assert.equal(config.longitude, 2.3);
-  assert.equal(config.poll_frequency, 600);
-  assert.equal(typeof config.poll_frequency, 'number');
+test('blank texts fall back to the defaults', () => {
+  const config = normalizeConfig({ device_id: '  ', device_name: '' });
+  assert.equal(config.device_id, DEFAULT_CONFIG.device_id);
+  assert.equal(config.device_name, DEFAULT_CONFIG.device_name);
 });
 
-test('normalizeConfig falls back to the default for a missing numeric field', () => {
-  const config = normalizeConfig({ unit: 'celsius' });
-  assert.equal(config.poll_frequency, DEFAULT_CONFIG.poll_frequency);
-});
-
-test('GLADYS_PREFER_LOCAL defaults to true and only an explicit false disables it', () => {
-  assert.equal(normalizeConfig().GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: true }).GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: false }).GLADYS_PREFER_LOCAL, false);
+test('upload_interval is coerced to a number and kept within the manifest range', () => {
+  assert.equal(normalizeConfig({ upload_interval: '120' }).upload_interval, 120);
+  assert.equal(normalizeConfig({ upload_interval: 1 }).upload_interval, 10);
+  assert.equal(normalizeConfig({ upload_interval: 99999 }).upload_interval, 3600);
+  assert.equal(normalizeConfig({ upload_interval: 'abc' }).upload_interval, 60);
 });

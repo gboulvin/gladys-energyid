@@ -13,5 +13,19 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the EnergyID integration, created from the Gladys JavaScript template.
+- EnergyID cloud client (provisioning key and secret, claim flow, batched upload honouring EnergyID's upload policy).
+- "EnergyID" device showing the connection, the readings sent and the readings waiting.
+- Scene action "Send a reading to EnergyID" and "Upload to EnergyID now"; scene triggers "EnergyID device to claim" and "EnergyID upload failed".
+- Dashboard widget "EnergyID status" with an upload-now button.
+- "Test the connection" button in the configuration, and real descriptions in en, fr, de and es, with the user documentation in the four languages.
+- Cover image drawn for the integration.
+
+### Changed
+
+- The SDK is already at its latest version (`@gladysassistant/integration-sdk` 0.16.1): no bump needed.
+
+### Removed
+
+- The template demo devices (weather station, plug, light, switch, motion sensor, camera), the Open-Meteo driver and their manifest entries, tests and documentation.
 
 [Unreleased]: https://github.com/gboulvin/gladys-energyid/commits/main
