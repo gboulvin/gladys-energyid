@@ -8,8 +8,8 @@
     "de": "Senden Sie Ihre Energiedaten an die EnergyID-Plattform",
     "es": "Envíe sus lecturas de energía a la plataforma EnergyID"
   },
-  "version": "1.0.0",
-  "docker_image": "ghcr.io/gboulvin/gladys-energyid:1.0.0",
+  "version": "1.1.0",
+  "docker_image": "ghcr.io/gboulvin/gladys-energyid:1.1.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-energyid/main/cover.png",
   "categories": ["energy"],
