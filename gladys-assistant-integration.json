@@ -3,177 +3,421 @@
   "type": "device",
   "name": "EnergyID",
   "description": {
-    "en": "Plateforme belge de suivi énergétique",
-    "fr": "Intégration EnergyID pour Gladys Assistant.",
-    "de": "EnergyID-Integration für Gladys Assistant.",
-    "es": "Integración de EnergyID para Gladys Assistant."
+    "en": "Send your energy readings to the EnergyID platform",
+    "fr": "Envoyez vos mesures d'énergie vers la plateforme EnergyID",
+    "de": "Senden Sie Ihre Energiedaten an die EnergyID-Plattform",
+    "es": "Envíe sus lecturas de energía a la plataforma EnergyID"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-energyid:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-energyid/main/cover.png",
   "categories": ["energy"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "In EnergyID, create a provisioning key and secret, enter them here, then claim the device on EnergyID once. Readings are sent by scenes.",
+        "fr": "Dans EnergyID, créez une clé et un secret de provisionnement, saisissez-les ici, puis associez l'appareil sur EnergyID une fois. Les mesures sont envoyées par des scènes.",
+        "de": "Erstellen Sie in EnergyID einen Provisioning-Schlüssel samt Geheimnis, geben Sie beide hier ein und ordnen Sie das Gerät einmal in EnergyID zu. Messwerte senden Szenen.",
+        "es": "En EnergyID, cree una clave y un secreto de aprovisionamiento, introdúzcalos aquí y asocie el dispositivo una vez en EnergyID. Las lecturas las envían las escenas."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.home-assistant.io/integrations/energyid/",
+          "label": {
+            "en": "EnergyID setup guide (Home Assistant)",
+            "fr": "Guide de configuration EnergyID (Home Assistant)",
+            "de": "EnergyID-Einrichtung (Home Assistant)",
+            "es": "Guía de configuración de EnergyID (Home Assistant)"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "provisioning_key",
+      "type": "secret",
+      "label": {
+        "en": "Provisioning key",
+        "fr": "Clé de provisionnement",
+        "de": "Provisioning-Schlüssel",
+        "es": "Clave de aprovisionamiento"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "Created in your EnergyID portal.",
+        "fr": "Créée dans votre portail EnergyID.",
+        "de": "In Ihrem EnergyID-Portal erstellt.",
+        "es": "Creada en su portal de EnergyID."
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "provisioning_secret",
+      "type": "secret",
+      "label": {
+        "en": "Provisioning secret",
+        "fr": "Secret de provisionnement",
+        "de": "Provisioning-Geheimnis",
+        "es": "Secreto de aprovisionamiento"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "Shown once with the key, in the EnergyID portal.",
+        "fr": "Affiché une seule fois avec la clé, dans le portail EnergyID.",
+        "de": "Wird einmalig mit dem Schlüssel im EnergyID-Portal angezeigt.",
+        "es": "Se muestra una sola vez con la clave, en el portal de EnergyID."
+      },
+      "required": true
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "key": "device_id",
+      "type": "string",
+      "label": {
+        "en": "Device identifier",
+        "fr": "Identifiant de l'appareil",
+        "de": "Geräte-ID",
+        "es": "Identificador del dispositivo"
+      },
+      "description": {
+        "en": "Identifies this Gladys on EnergyID. Changing it means claiming the device again.",
+        "fr": "Identifie ce Gladys sur EnergyID. Le changer oblige à associer à nouveau l'appareil.",
+        "de": "Identifiziert dieses Gladys bei EnergyID. Eine Änderung erfordert eine neue Zuordnung.",
+        "es": "Identifica este Gladys en EnergyID. Cambiarlo obliga a asociar de nuevo el dispositivo."
+      },
+      "placeholder": {
+        "en": "e.g. gladys-assistant",
+        "fr": "ex. gladys-assistant",
+        "de": "z. B. gladys-assistant",
+        "es": "p. ej. gladys-assistant"
+      },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "default": "gladys-assistant"
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "key": "device_name",
+      "type": "string",
+      "label": {
+        "en": "Device name",
+        "fr": "Nom de l'appareil",
+        "de": "Gerätename",
+        "es": "Nombre del dispositivo"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Name shown in EnergyID.",
+        "fr": "Nom affiché dans EnergyID.",
+        "de": "In EnergyID angezeigter Name.",
+        "es": "Nombre mostrado en EnergyID."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
+      "default": "Gladys Assistant"
+    },
+    {
+      "key": "upload_interval",
+      "type": "number",
+      "label": {
+        "en": "Upload interval (s)",
+        "fr": "Intervalle d'envoi (s)",
+        "de": "Sendeintervall (s)",
+        "es": "Intervalo de envío (s)"
+      },
+      "description": {
+        "en": "Seconds between two uploads. EnergyID can impose its own interval.",
+        "fr": "Secondes entre deux envois. EnergyID peut imposer son propre intervalle.",
+        "de": "Sekunden zwischen zwei Sendungen. EnergyID kann ein eigenes Intervall vorgeben.",
+        "es": "Segundos entre dos envíos. EnergyID puede imponer su propio intervalo."
+      },
+      "required": false,
+      "default": 60,
+      "min": 10,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "claim_required",
+      "label": {
+        "en": "EnergyID device to claim",
+        "fr": "Appareil EnergyID à associer",
+        "de": "EnergyID-Gerät zuzuordnen",
+        "es": "Dispositivo EnergyID por asociar"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "EnergyID waits for you to claim this Gladys with a code.",
+        "fr": "EnergyID attend que vous associez ce Gladys avec un code.",
+        "de": "EnergyID wartet darauf, dass Sie dieses Gladys per Code zuordnen.",
+        "es": "EnergyID espera que asocie este Gladys con un código."
+      },
+      "variables": [
+        {
+          "key": "claim_url",
+          "type": "string",
+          "label": {
+            "en": "Claim URL",
+            "fr": "Lien d'association",
+            "de": "Zuordnungslink",
+            "es": "Enlace de asociación"
+          }
+        },
+        {
+          "key": "claim_code",
+          "type": "string",
+          "label": {
+            "en": "Claim code",
+            "fr": "Code d'association",
+            "de": "Zuordnungscode",
+            "es": "Código de asociación"
+          }
+        }
+      ]
+    },
+    {
+      "key": "upload_failed",
+      "label": {
+        "en": "EnergyID upload failed",
+        "fr": "Échec d'envoi vers EnergyID",
+        "de": "Senden an EnergyID fehlgeschlagen",
+        "es": "Fallo de envío a EnergyID"
+      },
+      "description": {
+        "en": "Readings could not be sent (refused credentials or network).",
+        "fr": "Les mesures n'ont pas pu être envoyées (accès refusé ou réseau).",
+        "de": "Messwerte konnten nicht gesendet werden (Zugang abgelehnt oder Netzwerk).",
+        "es": "No se pudieron enviar las lecturas (acceso rechazado o red)."
       },
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
+          "key": "reason",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "Cause",
+            "fr": "Cause",
+            "de": "Ursache",
+            "es": "Causa"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "auth",
+              "label": {
+                "en": "Credentials refused",
+                "fr": "Accès refusé",
+                "de": "Zugang abgelehnt",
+                "es": "Acceso rechazado"
+              }
+            },
+            {
+              "value": "network",
+              "label": {
+                "en": "Network or service",
+                "fr": "Réseau ou service",
+                "de": "Netzwerk oder Dienst",
+                "es": "Red o servicio"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "reason",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Cause",
+            "fr": "Cause",
+            "de": "Ursache",
+            "es": "Causa"
+          }
+        },
+        {
+          "key": "message",
+          "type": "string",
+          "label": {
+            "en": "Message",
+            "fr": "Message",
+            "de": "Meldung",
+            "es": "Mensaje"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "send_reading",
+      "label": {
+        "en": "Send a reading to EnergyID",
+        "fr": "Envoyer une mesure à EnergyID",
+        "de": "Messwert an EnergyID senden",
+        "es": "Enviar una lectura a EnergyID"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Queue a value under a metric key, sent with the next upload.",
+        "fr": "Met une valeur en file sous une clé de métrique, envoyée au prochain envoi.",
+        "de": "Stellt einen Wert unter einem Metrikschlüssel in die Warteschlange.",
+        "es": "Pone un valor en cola bajo una clave de métrica para el próximo envío."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "key": "metric",
+          "type": "string",
+          "label": {
+            "en": "Metric key",
+            "fr": "Clé de métrique",
+            "de": "Metrikschlüssel",
+            "es": "Clave de métrica"
+          },
+          "description": {
+            "en": "Letters, digits and underscores, e.g. total_active_power.",
+            "fr": "Lettres, chiffres et tirets bas, ex. total_active_power.",
+            "de": "Buchstaben, Ziffern und Unterstriche, z. B. total_active_power.",
+            "es": "Letras, dígitos y guiones bajos, p. ej. total_active_power."
+          },
+          "placeholder": {
+            "en": "e.g. total_active_power",
+            "fr": "ex. total_active_power",
+            "de": "z. B. total_active_power",
+            "es": "p. ej. total_active_power"
+          },
           "required": true
+        },
+        {
+          "key": "value",
+          "type": "string",
+          "label": {
+            "en": "Value",
+            "fr": "Valeur",
+            "de": "Wert",
+            "es": "Valor"
+          },
+          "description": {
+            "en": "A number, or a scene variable holding one.",
+            "fr": "Un nombre, ou une variable de scène qui en contient un.",
+            "de": "Eine Zahl oder eine Szenenvariable mit einer Zahl.",
+            "es": "Un número, o una variable de escena que lo contenga."
+          },
+          "required": true
+        },
+        {
+          "key": "send_now",
+          "type": "boolean",
+          "label": {
+            "en": "Send immediately",
+            "fr": "Envoyer immédiatement",
+            "de": "Sofort senden",
+            "es": "Enviar de inmediato"
+          },
+          "required": false,
+          "default": false
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "metric",
+          "type": "string",
+          "label": {
+            "en": "Metric key sent",
+            "fr": "Clé de métrique envoyée",
+            "de": "Gesendeter Metrikschlüssel",
+            "es": "Clave de métrica enviada"
+          }
+        },
+        {
+          "key": "value",
+          "type": "number",
+          "label": {
+            "en": "Value queued",
+            "fr": "Valeur mise en file",
+            "de": "Eingereihter Wert",
+            "es": "Valor en cola"
+          }
+        },
+        {
+          "key": "queued",
+          "type": "number",
+          "label": {
+            "en": "Readings waiting",
+            "fr": "Mesures en attente",
+            "de": "Wartende Messwerte",
+            "es": "Lecturas en espera"
+          }
+        }
+      ]
+    },
+    {
+      "key": "upload_now",
+      "label": {
+        "en": "Upload to EnergyID now",
+        "fr": "Envoyer à EnergyID maintenant",
+        "de": "Jetzt an EnergyID senden",
+        "es": "Enviar a EnergyID ahora"
+      },
+      "description": {
+        "en": "Send the waiting readings without waiting for the interval.",
+        "fr": "Envoie les mesures en attente sans attendre l'intervalle.",
+        "de": "Sendet die wartenden Messwerte, ohne das Intervall abzuwarten.",
+        "es": "Envía las lecturas en espera sin esperar al intervalo."
+      },
+      "timeout_seconds": 30,
+      "outputs": [
+        {
+          "key": "uploaded",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Upload succeeded",
+            "fr": "Envoi réussi",
+            "de": "Senden erfolgreich",
+            "es": "Envío correcto"
+          }
+        },
+        {
+          "key": "queued",
+          "type": "number",
+          "label": {
+            "en": "Readings still waiting",
+            "fr": "Mesures encore en attente",
+            "de": "Noch wartende Messwerte",
+            "es": "Lecturas aún en espera"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "energyid_status",
+      "label": {
+        "en": "EnergyID status",
+        "fr": "État d'EnergyID",
+        "de": "EnergyID-Status",
+        "es": "Estado de EnergyID"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Connection, readings sent and waiting, upload shortcut.",
+        "fr": "Connexion, mesures envoyées et en attente, bouton d'envoi.",
+        "de": "Verbindung, gesendete und wartende Messwerte, Sende-Schaltfläche.",
+        "es": "Conexión, lecturas enviadas y en espera, botón de envío."
+      },
+      "icon": "upload-cloud",
+      "action_timeout_seconds": 30
     }
   ]
 }

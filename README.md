@@ -1,12 +1,8 @@
 # EnergyID
 
-Plateforme belge de suivi énergétique
-
-_Intégration EnergyID pour Gladys Assistant._
+Send your energy readings from Gladys to [EnergyID](https://energyid.eu), the Belgian energy monitoring platform (cloud).
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
-
-> Status: in development. Follow the progress in the [issues](https://github.com/gboulvin/gladys-energyid/issues).
 
 ## Install
 
